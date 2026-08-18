@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Pro | Retenções NFS-e</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #0ea5e9; /* Nova cor para o card de resumo */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header Section */
+        .app-header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .app-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .app-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Card Base */
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        /* Modern Tabs */
+        .tabs-nav {
+            display: flex;
+            background-color: #f1f5f9;
+            padding: 6px;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .tab-btn.active {
+            background-color: var(--surface);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Content Sections */
+        .content-body { padding: 32px; }
+
+        .section-header {
+            margin-bottom: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            text-align: left;
+        }
+
+        .ref-table th {
+            background-color: #f8fafc;
+            padding: 12px 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ref-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .ref-table tr:last-child td { border-bottom: none; }
+
+        .ref-table tr.highlight-faixa {
+            background-color: #eef2ff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 12px 12px 42px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-calculate {
+            grid-column: span 2;
+            background-color: var(--primary);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 640px) { .btn-calculate { grid-column: span 1; } }
+
+        .btn-calculate:hover { background-color: var(--primary-hover); }
+
+        /* Results Display */
+        .results-wrapper {
+            display: none;
+            border-top: 1px solid var(--border);
+            padding-top: 32px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background-color: var(--bg-body);
+            padding: 24px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--border);
+        }
+
+        .result-card.accent-primary::before { background: var(--primary); }
+        .result-card.accent-warning::before { background: var(--warning); }
+        .result-card.accent-success::before { background: var(--success); }
+        .result-card.accent-info::before { background: var(--info); }
+
+        .res-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .res-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .res-meta {
+            font-size: 0.813rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .res-meta strong { color: var(--text-main); }
+
+        .tag {
+            display: inline-flex;
+            width: fit-content;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        /* Utilities */
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 16px; }
+        .numeric { font-variant-numeric: tabular-nums; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="app-header">
+        <h1>Calculadora NFS-e</h1>
+        <p>Apuração de retenções para o Simples Nacional (LC 155/2016)</p>
+    </header>
+
+    <div class="glass-card">
+        <nav class="tabs-nav" id="tabsNav">
+            <button class="tab-btn" onclick="setTab('I')">Anexo I</button>
+            <button class="tab-btn" onclick="setTab('II')">Anexo II</button>
+            <button class="tab-btn active" onclick="setTab('III')">Anexo III</button>
+            <button class="tab-btn" onclick="setTab('IV')">Anexo IV</button>
+            <button class="tab-btn" onclick="setTab('V')">Anexo V</button>
+        </nav>
+
+        <div class="content-body">
+            <div class="section-header">
+                <h2 id="ref-title">Referência: Anexo III</h2>
+                <p id="ref-description">Serviços de manutenção, reparos, usinagem, contabilidade, escolas, etc.</p>
+            </div>
+
+            <div class="table-container">
+                <table class="ref-table">
+                    <thead>
+                        <tr>
+                            <th>Faixa</th>
+                            <th>Receita Bruta (12m)</th>
+                            <th class="text-center">Alíquota</th>
+                            <th class="text-center">Dedução</th>
+                            <th class="text-center">ISS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ref-table-body">
+                        </tbody>
+                </table>
+            </div>
+
+            <div class="section-header">
+                <h2>Simulação de Cálculo</h2>
+                <p>Insira os valores abaixo para calcular as retenções automáticas.</p>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="valorNota">Valor Bruto da Nota</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">R$</span>
+                        <input type="text" id="valorNota" class="form-control" placeholder="0,00" onkeyup="formatCurrency(this)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rbt12">RBT12 Acumulado</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">R$</span>
+                        <input type="text" id="rbt12" class="form-control" placeholder="0,00" onkeyup="formatCurrency(this)">
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calcular()">
+                    <span>Calcular Retenções</span>
+                </button>
+            </div>
+
+            <div id="result-area" class="results-wrapper">
+                <div class="section-header">
+                    <h2>Resultados Detalhados</h2>
+                </div>
+                
+                <div class="results-grid">
+                    <div class="result-card accent-warning">
+                        <span class="tag">Previdenciário</span>
+                        <span class="res-label">Retenção INSS (CP)</span>
+                        <span class="res-value numeric" id="res-cp-valor">R$ 0,00</span>
+                        <div class="res-meta">
+                            <span>Alíquota fixa: <strong>11,00%</strong></span>
+                            <span>Cessão de Mão de Obra</span>
+                        </div>
+                    </div>
+
+                    <div class="result-card accent-primary">
+                        <span class="tag">Simples Nacional</span>
+                        <span class="res-label">Memória de Cálculo</span>
+                        <span class="res-value numeric" style="font-size: 1.25rem;" id="res-aliq-efetiva">0,00%</span>
+                        <div class="res-meta">
+                            <span>Enquadramento: <strong id="res-faixa">-</strong></span>
+                            <span>Alíq. Nominal: <strong id="res-aliq-nominal">0%</strong></span>
+                            <span>Parcela a Deduzir: <strong id="res-deducao">R$ 0,00</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="result-card accent-success">
+                        <span class="tag">Municipal</span>
+                        <span class="res-label">Retenção ISS</span>
+                        <span class="res-value numeric" id="res-iss-valor">R$ 0,00</span>
+                        <div class="res-meta">
+                            <span>Alíquota ISS a Reter: <strong id="res-iss-aliquota">0,00%</strong></span>
+                            <span>Repartição na Faixa: <strong id="res-iss-partilha">0%</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="result-card accent-info">
+                        <span class="tag">Resumo para Nota</span>
+                        
+                        <div style="margin-bottom: 16px;">
+                            <span class="res-label">Alíquota ISS a Reter</span>
+                            <span class="res-value numeric" id="res-summary-iss-aliq" style="font-size: 1.5rem;">0,00%</span>
+                        </div>
+
+                        <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+                            <span class="res-label">Retenção INSS (CP)</span>
+                            <span class="res-value numeric" id="res-summary-inss-valor" style="font-size: 1.5rem;">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * @constant ANEXOS_DATA
+     * Dados extraídos da Lei Complementar 155/2016
+     */
+    const ANEXOS_DATA = {
+        'I': {
+            description: "Comércio (Revenda de mercadorias).",
+            ranges: [
+                { limit: 180000.00, aliq: 0.040, ded: 0.00, issShare: 0.00 },
+                { limit: 360000.00, aliq: 0.073, ded: 5940.00, issShare: 0.00 },
+                { limit: 720000.00, aliq: 0.095, ded: 13860.00, issShare: 0.00 },
+                { limit: 1800000.00, aliq: 0.107, ded: 22500.00, issShare: 0.00 },
+                { limit: 3600000.00, aliq: 0.143, ded: 87300.00, issShare: 0.00 },
+                { limit: 4800000.00, aliq: 0.190, ded: 378000.00, issShare: 0.00 }
+            ]
+        },
+        'II': {
+            description: "Indústria (Venda de mercadorias industrializadas).",
+            ranges: [
+                { limit: 180000.00, aliq: 0.045, ded: 0.00, issShare: 0.00 },
+                { limit: 360000.00, aliq: 0.078, ded: 5940.00, issShare: 0.00 },
+                { limit: 720000.00, aliq: 0.100, ded: 13860.00, issShare: 0.00 },
+                { limit: 1800000.00, aliq: 0.112, ded: 22500.00, issShare: 0.00 },
+                { limit: 3600000.00, aliq: 0.147, ded: 85500.00, issShare: 0.00 },
+                { limit: 4800000.00, aliq: 0.300, ded: 720000.00, issShare: 0.00 }
+            ]
+        },
+        'III': {
+            description: "Serviços de Manutenção, Reparos, Usinagem, Viagens, Contabilidade, Escolas, etc.",
+            ranges: [
+                { limit: 180000.00, aliq: 0.060, ded: 0.00, issShare: 0.335 },
+                { limit: 360000.00, aliq: 0.112, ded: 9360.00, issShare: 0.320 },
+                { limit: 720000.00, aliq: 0.135, ded: 17640.00, issShare: 0.325 },
+                { limit: 1800000.00, aliq: 0.160, ded: 35640.00, issShare: 0.325 },
+                { limit: 3600000.00, aliq: 0.210, ded: 125640.00, issShare: 0.335 },
+                { limit: 4800000.00, aliq: 0.330, ded: 648000.00, issShare: 0.00 }
+            ]
+        },
+        'IV': {
+            description: "Serviços de Limpeza, Vigilância, Obras, Construção Civil, Advocacia.",
+            ranges: [
+                { limit: 180000.00, aliq: 0.045, ded: 0.00, issShare: 0.445 },
+                { limit: 360000.00, aliq: 0.090, ded: 8100.00, issShare: 0.400 },
+                { limit: 720000.00, aliq: 0.102, ded: 12420.00, issShare: 0.400 },
+                { limit: 1800000.00, aliq: 0.140, ded: 39780.00, issShare: 0.400 },
+                { limit: 3600000.00, aliq: 0.220, ded: 183780.00, issShare: 0.400 },
+                { limit: 4800000.00, aliq: 0.330, ded: 828000.00, issShare: 0.00 }
+            ]
+        },
+        'V': {
+            description: "Serviços Intelectuais, Tecnologia, Engenharia, Publicidade (Sujeitos ao Fator R).",
+            ranges: [
+                { limit: 180000.00, aliq: 0.155, ded: 0.00, issShare: 0.140 },
+                { limit: 360000.00, aliq: 0.180, ded: 4500.00, issShare: 0.170 },
+                { limit: 720000.00, aliq: 0.195, ded: 9900.00, issShare: 0.190 },
+                { limit: 1800000.00, aliq: 0.205, ded: 17100.00, issShare: 0.210 },
+                { limit: 3600000.00, aliq: 0.230, ded: 62100.00, issShare: 0.235 },
+                { limit: 4800000.00, aliq: 0.305, ded: 540000.00, issShare: 0.00 }
+            ]
+        }
+    };
+
+    let currentAnexo = 'III';
+
+    /**
+     * Inicialização do DOM
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+        setTab('III');
+    });
+
+    /**
+     * Gerencia a troca de abas dos anexos
+     * @param {string} anexo 
+     */
+    function setTab(anexo) {
+        currentAnexo = anexo;
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent.includes(anexo));
+        });
+
+        document.getElementById('ref-title').innerText = `Referência: Anexo ${anexo}`;
+        document.getElementById('ref-description').innerText = ANEXOS_DATA[anexo].description;
+
+        renderTable(anexo);
+        document.getElementById('result-area').style.display = 'none';
+    }
+
+    /**
+     * Renderiza a tabela de faixas dinamicamente
+     * @param {string} anexo 
+     */
+    function renderTable(anexo) {
+        const tbody = document.getElementById('ref-table-body');
+        tbody.innerHTML = '';
+        
+        const ranges = ANEXOS_DATA[anexo].ranges;
+        let prevLimit = 0;
+
+        ranges.forEach((range, index) => {
+            const tr = document.createElement('tr');
+            tr.setAttribute('id', `faixa-row-${index}`);
+            
+            const rangeText = index === 0 
+                ? `Até ${toBRL(range.limit)}` 
+                : `De ${toBRL(prevLimit + 0.01)} a ${toBRL(range.limit)}`;
+
+            const issText = range.issShare === 0 ? '-' : (range.issShare * 100).toFixed(2) + "%";
+
+            tr.innerHTML = `
+                <td><strong>${index + 1}ª Faixa</strong></td>
+                <td class="numeric">${rangeText}</td>
+                <td class="text-center">${(range.aliq * 100).toFixed(2)}%</td>
+                <td class="text-center">${toBRL(range.ded)}</td>
+                <td class="text-center">${issText}</td>
+            `;
+            tbody.appendChild(tr);
+            prevLimit = range.limit;
+        });
+    }
+
+    /**
+     * Formata entrada de texto para moeda
+     * @param {HTMLInputElement} input 
+     */
+    function formatCurrency(input) {
+        let value = input.value.replace(/\D/g, '');
+        value = (Number(value) / 100).toLocaleString('pt-BR', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        });
+        input.value = value;
+    }
+
+    /**
+     * Converte string de moeda para float
+     * @param {string} str 
+     * @returns {number}
+     */
+    function parseCurrency(str) {
+        if (!str) return 0;
+        return parseFloat(str.replace(/\./g, '').replace(',', '.'));
+    }
+
+    /**
+     * Formata número para BRL
+     * @param {number} value 
+     * @returns {string}
+     */
+    function toBRL(value) {
+        return value.toLocaleString('pt-BR', { 
+            style: 'currency', 
+            currency: 'BRL' 
+        });
+    }
+
+    /**
+     * Executa a lógica de cálculo de impostos
+     */
+    function calcular() {
+        const valNota = parseCurrency(document.getElementById('valorNota').value);
+        const rbt12 = parseCurrency(document.getElementById('rbt12').value);
+
+        if (valNota <= 0) {
+            alert("Por favor, informe o Valor da Nota.");
+            return;
+        }
+
+        // Cálculo INSS (Federal)
+        const cpValor = valNota * 0.11;
+
+        // Cálculo Simples Nacional
+        const anexoData = ANEXOS_DATA[currentAnexo];
+        let faixaIndex = -1;
+
+        for (let i = 0; i < anexoData.ranges.length; i++) {
+            if (rbt12 <= anexoData.ranges[i].limit) {
+                faixaIndex = i;
+                break;
+            }
+        }
+        
+        if (faixaIndex === -1) {
+            faixaIndex = anexoData.ranges.length - 1;
+        }
+
+        const faixaDados = anexoData.ranges[faixaIndex];
+
+        // Cálculo Alíquota Efetiva
+        let aliqEfetiva = rbt12 > 0 
+            ? ((rbt12 * faixaDados.aliq) - faixaDados.ded) / rbt12 
+            : faixaDados.aliq;
+        
+        if (aliqEfetiva < 0) aliqEfetiva = 0;
+
+        // Cálculo ISS
+        const percentualReparticao = faixaDados.issShare;
+        const aliqISS = aliqEfetiva * percentualReparticao;
+        const valorISS = valNota * aliqISS;
+
+        // Update UI
+        document.getElementById('res-cp-valor').innerText = toBRL(cpValor);
+        document.getElementById('res-faixa').innerText = `${faixaIndex + 1}ª Faixa`;
+        document.getElementById('res-aliq-nominal').innerText = (faixaDados.aliq * 100).toFixed(2) + "%";
+        document.getElementById('res-deducao').innerText = toBRL(faixaDados.ded);
+        document.getElementById('res-aliq-efetiva').innerText = (aliqEfetiva * 100).toFixed(4) + "%";
+        document.getElementById('res-iss-valor').innerText = toBRL(valorISS);
+        
+        let displayAliqISS = (aliqISS * 100).toFixed(4) + "%";
+        if (percentualReparticao === 0) displayAliqISS = "0,00% (Isento)";
+        
+        document.getElementById('res-iss-aliquota').innerText = displayAliqISS;
+        document.getElementById('res-iss-partilha').innerText = (percentualReparticao * 100).toFixed(2) + "%";
+
+        // Update Novo Card de Resumo
+        document.getElementById('res-summary-iss-aliq').innerText = displayAliqISS;
+        document.getElementById('res-summary-inss-valor').innerText = toBRL(cpValor);
+
+        // Show Results
+        const resultArea = document.getElementById('result-area');
+        resultArea.style.display = 'block';
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        
+        highlightRow(faixaIndex);
+    }
+
+    /**
+     * Destaca a linha ativa na tabela de faixas
+     * @param {number} index 
+     */
+    function highlightRow(index) {
+        document.querySelectorAll('.ref-table tr').forEach(row => row.classList.remove('highlight-faixa'));
+        const activeRow = document.getElementById(`faixa-row-${index}`);
+        if (activeRow) activeRow.classList.add('highlight-faixa');
+    }
+</script>
+
+</body>
+</html>
